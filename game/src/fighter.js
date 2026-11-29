@@ -31,9 +31,11 @@ export function createFighter(def, side, x) {
     return true;
   }
 
-  function takeHit(move, attacker, blocked) {
+  function takeHit(move, attacker, blocked, exact = false) {
     // Chip damage through block: small, never 0, never full.
-    const raw = Math.round(move.damage * attacker.def.power);
+    // exact: a projectile deals exactly its move's documented damage, with no
+    // power scaling (melee hits still scale by the attacker's power).
+    const raw = exact ? move.damage : Math.round(move.damage * attacker.def.power);
     const dmg = blocked ? Math.max(1, Math.round(raw * 0.12)) : raw;
     f.hp = Math.max(0, f.hp - dmg);
     f.squash = 1; // hit squash, recovers with an ease

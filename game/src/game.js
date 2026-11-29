@@ -97,6 +97,10 @@ export function createMatch(random, audio) {
   function resolveAttacks(attacker, defender, dt) {
     const a = attacker.f.attack || attacker.f.airborneAttack;
     if (!a || attacker.f.attackHit) return;
+    // A special never lands a melee hit: its damage comes only through its
+    // projectile (resolveProjectiles). Its range is 9999, so without this the
+    // special hit twice — a melee hit at any distance plus the projectile.
+    if (a.kind === 'special') return;
     const inActive = a.frame > a.move.startup && a.frame <= a.move.startup + a.move.active;
     if (!inActive) return;
     const reach = a.move.range + (a.kind === 'jab' && !attacker.f.onGround ? 30 : 0);
@@ -142,7 +146,9 @@ export function createMatch(random, audio) {
       if (gap < 70 && Math.abs(defender.f.y - GROUND_Y) < 200) {
         fx.projectiles.splice(i, 1);
         const blocked = defender.f.state === 'block' || defender.f.state === 'blockstun';
-        const res = defender.takeHit(p.move, p.owner, blocked);
+        // Projectiles deal exactly their move's documented damage (no power
+        // scaling): TIDE SURGE 16, CORAL QUAKE 20. Melee keeps power scaling.
+        const res = defender.takeHit(p.move, p.owner, blocked, true);
         state.hitstop = 0.13;
         state.trauma = Math.min(1, state.trauma + 0.7);
         fx.burst(p.x, p.y, p.color, 30, 1.6);
