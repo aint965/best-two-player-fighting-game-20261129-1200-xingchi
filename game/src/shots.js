@@ -37,12 +37,20 @@ export function stageShot(name, match, input, audio) {
     input.inject('p1', 'jab'); fightFrames(match, input, 14);
     // Both specials: separate the fighters first so both projectiles read
     // mid-flight instead of detonating at point-blank, then capture early.
+    // 480px apart, captured after 8 frames: the wave (~112px wide) and the
+    // boulder (~104px) keep clear water between them, and the boulder has
+    // travelled clear of MORO's extended fist. Old trade callouts are cleared
+    // first — the faded FIRST HIT! / COUNTER! stack used to print over each
+    // other — and two fresh callouts name the clash.
     s.p1.f.meter = 100; s.p2.f.meter = 100;
-    s.p1.f.x = 470; s.p2.f.x = 810;
+    s.p1.f.x = 400; s.p2.f.x = 880;
     s.p1.f.facing = 1; s.p2.f.facing = -1;
+    match.fx.callouts.length = 0;
     input.inject('p1', 'special');
     input.inject('p2', 'special');
-    fightFrames(match, input, 9);
+    fightFrames(match, input, 8);
+    match.fx.callout('TIDE SURGE!', '#37e6ff');
+    match.fx.callout('CORAL QUAKE!', '#ff9a3d');
     return { screen: SCREEN_FIGHT };
   }
   // end: real fight driven to a KO — step P1 back into range before every kick,
@@ -63,8 +71,11 @@ export function stageShot(name, match, input, audio) {
     input.inject('p1', 'jab');
     fightFrames(match, input, 12);
   }
-  // Let the round-end banner settle into view.
-  fightFrames(match, input, 30);
+  // Let the round-end banner settle into view — and let the final damage
+  // numbers fade first (0.9s life): at 30 frames two stray "9"s still floated
+  // beside the winner's head. 50 frames clears them while the banner is still
+  // at full alpha (its fade only starts at phaseT 1.6s).
+  fightFrames(match, input, 50);
   if (s.phase === 'matchEnd' || s.phase === 'roundEnd') return { screen: SCREEN_FIGHT };
   return { screen: SCREEN_FIGHT };
 }

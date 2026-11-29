@@ -293,29 +293,139 @@ export function createRenderer(canvas) {
     ctx.beginPath(); ctx.arc(-dir * 34, top + 100, 18, 0, Math.PI * 2); ctx.fill();
   }
 
+  // Big, unmistakably distinct specials — they must read as two separate huge
+  // attacks even at thumbnail size. KAI's TIDE SURGE is a crescent wave ~170px
+  // tall (outer radius 82 + glow) with a bright core, foam on the leading edge
+  // and a motion-blur ghost trail; MORO's CORAL QUAKE is a jagged coral boulder
+  // ~104px across with cracks, coral nubs and debris trailing behind it.
+  // Hitboxes are unchanged (game.js still uses gap < 70): the visuals are
+  // deliberately larger than the hitbox, as in any fighting game.
   function drawProjectiles(match) {
     for (const p of match.fx.projectiles) {
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      const pulse = 1 + Math.sin(t * 14) * 0.12;
-      ctx.scale(pulse, pulse);
-      const g = ctx.createRadialGradient(0, 0, 2, 0, 0, p.r * 1.8);
-      g.addColorStop(0, '#ffffff');
-      g.addColorStop(0.35, p.color);
-      g.addColorStop(1, p.color + '00');
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(0, 0, p.r * 1.8, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath(); ctx.arc(0, 0, p.r * 0.45, 0, Math.PI * 2); ctx.fill();
-      // Trailing streaks.
-      ctx.strokeStyle = p.color;
-      ctx.lineWidth = 4;
-      for (let i = 1; i <= 3; i += 1) {
-        ctx.globalAlpha = 0.5 - i * 0.12;
-        ctx.beginPath(); ctx.moveTo(-p.vx * 0.03 * i, -8 + i * 6); ctx.lineTo(-p.vx * 0.03 * i - 26, -8 + i * 6); ctx.stroke();
+      const dir = p.vx >= 0 ? 1 : -1;
+      if (p.owner.def.id === 'kai') {
+        // Motion-blur ghosts: fading crescents stretched back along velocity.
+        for (let i = 3; i >= 1; i -= 1) {
+          ctx.save();
+          ctx.translate(p.x - p.vx * 0.028 * i, p.y);
+          ctx.rotate(dir > 0 ? 0 : Math.PI);
+          ctx.globalAlpha = 0.16 - i * 0.03;
+          ctx.fillStyle = p.color;
+          drawCrescent(58);
+          ctx.restore();
+        }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(dir > 0 ? 0 : Math.PI);
+        const pulse = 1 + Math.sin(t * 14) * 0.05;
+        ctx.scale(pulse, pulse);
+        // Outer glow halo, ~220px across.
+        const g = ctx.createRadialGradient(0, 0, 10, 0, 0, 112);
+        g.addColorStop(0, 'rgba(55,230,255,0.55)');
+        g.addColorStop(0.55, 'rgba(55,230,255,0.18)');
+        g.addColorStop(1, 'rgba(55,230,255,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(0, 0, 112, 0, Math.PI * 2); ctx.fill();
+        // Main crescent, 164px tall, thick cyan band.
+        ctx.fillStyle = '#19b8d8';
+        drawCrescent(82);
+        ctx.fillStyle = p.color;
+        drawCrescent(74);
+        // Bright white core crescent.
+        ctx.fillStyle = '#eaffff';
+        drawCrescent(46);
+        // Foam dots along the leading edge.
+        ctx.fillStyle = '#ffffff';
+        for (let i = 0; i < 7; i += 1) {
+          const a = -1.15 + i * 0.38;
+          ctx.beginPath(); ctx.arc(Math.cos(a) * 78, Math.sin(a) * 78, 5 + (i % 2) * 2, 0, Math.PI * 2); ctx.fill();
+        }
+        // Velocity streaks behind the wave.
+        ctx.strokeStyle = 'rgba(125,249,255,0.8)';
+        ctx.lineWidth = 6;
+        for (let i = 0; i < 3; i += 1) {
+          ctx.globalAlpha = 0.7 - i * 0.2;
+          ctx.beginPath(); ctx.moveTo(-70 - i * 26, -34 + i * 34); ctx.lineTo(-118 - i * 26, -34 + i * 34); ctx.stroke();
+        }
+        ctx.restore();
+      } else {
+        // Motion-blur ghosts: fading boulders stretched back along velocity.
+        for (let i = 3; i >= 1; i -= 1) {
+          ctx.save();
+          ctx.translate(p.x - p.vx * 0.026 * i, p.y + i * 3);
+          ctx.globalAlpha = 0.15 - i * 0.03;
+          ctx.fillStyle = p.color;
+          drawBoulder(40);
+          ctx.restore();
+        }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        const pulse = 1 + Math.sin(t * 12 + 1) * 0.04;
+        ctx.scale(pulse, pulse);
+        ctx.rotate(-0.12 + (p.x % 40) * 0.006);
+        // Outer glow halo, ~190px across.
+        const g = ctx.createRadialGradient(0, 0, 8, 0, 0, 96);
+        g.addColorStop(0, 'rgba(255,154,61,0.55)');
+        g.addColorStop(0.55, 'rgba(255,154,61,0.16)');
+        g.addColorStop(1, 'rgba(255,154,61,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(0, 0, 96, 0, Math.PI * 2); ctx.fill();
+        // Jagged boulder body, ~104px across, orange-to-ember gradient.
+        const body = ctx.createRadialGradient(-14, -16, 6, 0, 0, 58);
+        body.addColorStop(0, '#ffc46b');
+        body.addColorStop(0.55, '#ff7a3d');
+        body.addColorStop(1, '#a33d12');
+        ctx.fillStyle = body;
+        drawBoulder(52);
+        ctx.strokeStyle = '#5e1f08';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        // Cracks across the rock.
+        ctx.strokeStyle = 'rgba(70,20,4,0.85)';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-34, -18); ctx.lineTo(-8, 2); ctx.lineTo(-26, 26); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(10, -34); ctx.lineTo(22, -6); ctx.lineTo(6, 18); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-6, 30); ctx.lineTo(24, 34); ctx.stroke();
+        // Coral nubs on the boulder.
+        ctx.fillStyle = '#ff6b8a';
+        ctx.beginPath(); ctx.arc(-30, -30, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(26, -22, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(34, 18, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffd94d';
+        ctx.beginPath(); ctx.arc(-12, -8, 5, 0, Math.PI * 2); ctx.fill();
+        // Debris trailing BEHIND the boulder (opposite its travel direction).
+        ctx.fillStyle = '#c96a2e';
+        const debris = [[78, -26, 9], [98, 8, 7], [84, 30, 6], [116, -8, 5]];
+        for (const [dx, dy, dr] of debris) {
+          ctx.globalAlpha = 0.85;
+          ctx.beginPath(); ctx.arc(-dir * dx, dy, dr, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        ctx.restore();
       }
-      ctx.restore();
     }
+  }
+
+  // Crescent pointing +x: outer arc minus an offset inner arc, R tall overall.
+  function drawCrescent(R) {
+    ctx.beginPath();
+    ctx.arc(0, 0, R, -1.25, 1.25);
+    ctx.arc(R * 0.42, 0, R * 0.78, 1.25, -1.25, true);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Jagged boulder: fixed vertices, so the shape is identical every frame.
+  function drawBoulder(R) {
+    const verts = [
+      [0.96, -0.28], [0.55, -0.86], [-0.12, -1.0], [-0.72, -0.72],
+      [-1.0, -0.1], [-0.78, 0.55], [-0.28, 0.98], [0.4, 0.88], [0.9, 0.42],
+    ];
+    ctx.beginPath();
+    ctx.moveTo(verts[0][0] * R, verts[0][1] * R);
+    for (let i = 1; i < verts.length; i += 1) ctx.lineTo(verts[i][0] * R, verts[i][1] * R);
+    ctx.closePath();
+    ctx.fill();
   }
 
   function drawParticles(match) {
@@ -416,13 +526,15 @@ export function createRenderer(canvas) {
     outlineText('TIDE FANG', CANVAS_W / 2, 190, 110, '#37e6c8', 'center', 900);
     outlineText('REEF DUEL', CANVAS_W / 2, 260, 56, '#ffd94d', 'center', 900);
     text('A two-player fighting game on a living coral reef', CANVAS_W / 2, 310, 24, '#eafffb', 'center', 600);
-    // Mini fighters flanking the title, scaled down and pushed to the corners so
-    // no line of text ever crosses their bodies.
-    const kai = { def: FIGHTERS.kai, facing: 1, state: 'idle', x: 210, y: GROUND_Y, idlePhase: t * 2, squash: 0, stretch: 0, trail: [], onGround: true, walkPhase: 0 };
-    const moro = { def: FIGHTERS.moro, facing: -1, state: 'idle', x: CANVAS_W - 210, y: GROUND_Y, idlePhase: t * 2 + 2, squash: 0, stretch: 0, trail: [], onGround: true, walkPhase: 0 };
-    drawFighter(kai, 0.78); drawFighter(moro, 0.78);
-    text('KAI the Tideblade', 210, GROUND_Y + 44, 20, '#7df9ff', 'center', 800);
-    text('MORO the Coral Crusher', CANVAS_W - 210, GROUND_Y + 44, 20, '#ffb347', 'center', 800);
+    // Mini fighters flanking the title, scaled up as far as the layout allows:
+    // 0.90 (180px tall) with heads at y≈440 — the ENTER hint line sits at y=430,
+    // so 0.95+ would push the head into that line. Nudged inward to x=235/1045
+    // so the trident/fist tips (x≈311/969) still clear the centred control lines.
+    const kai = { def: FIGHTERS.kai, facing: 1, state: 'idle', x: 235, y: GROUND_Y, idlePhase: t * 2, squash: 0, stretch: 0, trail: [], onGround: true, walkPhase: 0 };
+    const moro = { def: FIGHTERS.moro, facing: -1, state: 'idle', x: CANVAS_W - 235, y: GROUND_Y, idlePhase: t * 2 + 2, squash: 0, stretch: 0, trail: [], onGround: true, walkPhase: 0 };
+    drawFighter(kai, 0.90); drawFighter(moro, 0.90);
+    text('KAI the Tideblade', 235, GROUND_Y + 44, 20, '#7df9ff', 'center', 800);
+    text('MORO the Coral Crusher', CANVAS_W - 235, GROUND_Y + 44, 20, '#ffb347', 'center', 800);
     outlineText('ENTER — 2 PLAYERS   ·   1 / 2 / 3 — VS CPU (EASY / NORMAL / HARD)', CANVAS_W / 2, 430, 26, '#ffffff', 'center', 800);
     text('P1: A/D move · W jump · S block · F jab · G kick · H special', CANVAS_W / 2, 482, 19, '#cfe9ff', 'center', 600);
     text('P2: Arrows move/jump/block · , jab · . kick · / special', CANVAS_W / 2, 510, 19, '#cfe9ff', 'center', 600);

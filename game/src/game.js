@@ -196,6 +196,10 @@ export function createMatch(random, audio) {
     }
     if (state.phase === 'roundEnd') {
       state.phaseT += dt;
+      // Hitstop must decay here too: it is only decremented in the fight
+      // branch, so without this the KO's hitstop froze every damage number
+      // and spark for the whole round-end (stray "9"s hung beside the winner).
+      state.hitstop = Math.max(0, state.hitstop - dt);
       state.slowmo = damp(state.slowmo, 1, 2.2, dt);
       if (state.phaseT > 2.2) {
         if (state.wins[0] >= ROUNDS_TO_WIN || state.wins[1] >= ROUNDS_TO_WIN) endMatch();
