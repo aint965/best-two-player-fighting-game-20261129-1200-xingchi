@@ -1,8 +1,8 @@
 # TIDE FANG: Reef Duel
 
-[![make.fun](https://img.shields.io/badge/make.fun-bounty-37e6c8)](https://make.fun/c/best-two-player-fighting-game-20261129-1200)
-[![Competition](https://img.shields.io/badge/competition-best--two--player--fighting--game-ffd94d)](https://make.fun/c/best-two-player-fighting-game-20261129-1200)
-[![Prize](https://img.shields.io/badge/prize-%24100-ff7a3d)](https://make.fun/c/best-two-player-fighting-game-20261129-1200)
+[![make.fun · best-two-player-fighting-game-20261129-1200](https://make.fun/badge/best-two-player-fighting-game-20261129-1200.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200?utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200)
+[![rank](https://make.fun/badge/best-two-player-fighting-game-20261129-1200/aint965/best-two-player-fighting-game-20261129-1200-xingchi/rank.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200)
+[![reward](https://make.fun/badge/best-two-player-fighting-game-20261129-1200/aint965/best-two-player-fighting-game-20261129-1200-xingchi/reward.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200?utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200)
 
 **Bounty:** [Make the best two-player fighting game — make.fun](https://make.fun/c/best-two-player-fighting-game-20261129-1200) · Pot $100 · Deadline 30 Nov 2026 19:00 WIB
 
